@@ -25,3 +25,7 @@
 https://mayu-v1-review-20261018--mayu-homepage.netlify.app/
 
 最终部署回执见 `reports/v1-preview/deploy-receipt.json`，Netlify状态、线上HTTP与截图检查均已保存。下一步等待用户最终上线确认。
+
+## 未来优化项（2026-10-19）
+
+- 通信信号动画：评估从当前固定种子 `mayu-r10` 改为每次访问生成一次种子，增加不同访问之间的事件序列差异；保留固定种子以支持截图、测试及问题复现。当前机制、实施建议与验收要求见 [README：通信信号动画](README.md#通信信号动画当前机制与未来优化)。状态：待评估。
