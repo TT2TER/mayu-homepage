@@ -808,7 +808,7 @@
       white-space: nowrap;
     }
 #academic-content .pub-links span{ color: var(--light); }
-#academic-content .bibtex-copy{
+#academic-content .bibtex-toggle{
       display: inline-block;
       vertical-align: middle;
       padding: 3px 0 5px;
@@ -818,12 +818,48 @@
       font: 16px/1.1 Georgia, "Times New Roman", serif;
       cursor: pointer;
     }
-#academic-content .bibtex-copy[hidden]{ display: none; }
-#academic-content .bibtex-copy:hover{ text-decoration: underline; text-underline-offset: 4px; }
+#academic-content .bibtex-toggle[hidden]{ display: none; }
+#academic-content .bibtex-toggle:hover{ text-decoration: underline; text-underline-offset: 4px; }
+#academic-content .bibtex-toggle:focus-visible{ outline: 2px solid #2865d1; outline-offset: 2px; }
+#academic-content .bibtex-toggle b{ font-size: .76em; font-weight: normal; }
+#academic-content .bibtex-toggle sub{ position: relative; top: .28em; vertical-align: baseline; font-size: 1em; margin: 0 -.11em; }
+#academic-content .bibtex-toggle::after{ content: "▾"; display: inline-block; margin-left: 2px; font-size: .875em; }
+#academic-content .bibtex-toggle[aria-expanded="true"]::after{ transform: rotate(180deg); }
+#academic-content .bibtex-panel{
+      margin-top: 6px;
+      padding: 6px 9px 8px;
+      border: 1px solid #dce1e5;
+      border-radius: 3px;
+      background: #f7f8f9;
+    }
+#academic-content .bibtex-panel[hidden]{ display: none; }
+#academic-content .bibtex-toolbar{
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+#academic-content .bibtex-copy{
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: var(--link);
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
 #academic-content .bibtex-copy:focus-visible{ outline: 2px solid #2865d1; outline-offset: 2px; }
-#academic-content .bibtex-copy b{ font-size: .76em; font-weight: normal; }
-#academic-content .bibtex-copy sub{ position: relative; top: .28em; vertical-align: baseline; font-size: 1em; margin: 0 -.11em; }
-#academic-content .bibtex-status:not(:empty){ margin-left: 6px; font-size: 12px; }
+#academic-content .bibtex-entry{
+      margin: 0;
+      color: var(--text);
+      font: 12px/1.45 var(--mono);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
 #academic-content .two-column{
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -862,8 +898,8 @@
 <h3><a href="https://arxiv.org/abs/2609.10714" target="_blank" rel="noreferrer">From Semantic to Token Communication: The Next Paradigm for Large-Model-Driven 6G Intelligent Connectivity</a></h3>
 <p class="authors"><strong>Yu Ma</strong>, Zhen Gao, Li Qiao, Xiaoyuan Zhang, Mahdi Boloursaz Mashhadi, Yin Xu, Wenjun Xu, Xiaodong Xu, Kaibin Huang, Jiangzhou Wang, Rahim Tafazolli, Sheng Chen, Tony Q. S. Quek, Ping Zhang</p>
 <p class="venue">arXiv, 2026 · Survey</p>
-<div class="pub-links"><a href="https://arxiv.org/abs/2609.10714" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — From Semantic to Token Communication: The Next Paradigm for Large-Model-Driven 6G Intelligent Connectivity">arXiv Preprint</a><button type="button" class="bibtex-copy" aria-label="Copy BibTeX" title="Copy BibTeX" hidden>B<b>IB</b>T<sub>E</sub>X</button><output class="bibtex-status" role="status"></output></div>
-<script type="text/plain" class="bibtex-entry">@misc{ma2026semantictokencommunicationparadigm,
+<div class="pub-links"><a href="https://arxiv.org/abs/2609.10714" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — From Semantic to Token Communication: The Next Paradigm for Large-Model-Driven 6G Intelligent Connectivity">arXiv Preprint</a><button type="button" class="bibtex-toggle" aria-label="BibTeX" aria-expanded="false" aria-controls="token-communication-survey-bibtex" hidden>B<b>IB</b>T<sub>E</sub>X</button></div>
+<div class="bibtex-panel" id="token-communication-survey-bibtex" hidden><div class="bibtex-toolbar"><output class="bibtex-status" role="status"></output><button type="button" class="bibtex-copy">Copy BibTeX</button></div><pre class="bibtex-entry">@misc{ma2026semantictokencommunicationparadigm,
   title = {From Semantic to Token Communication: The Next Paradigm for Large-Model-Driven 6G Intelligent Connectivity},
   author = {Yu Ma and Zhen Gao and Li Qiao and Xiaoyuan Zhang and Mahdi Boloursaz Mashhadi and Yin Xu and Wenjun Xu and Xiaodong Xu and Kaibin Huang and Jiangzhou Wang and Rahim Tafazolli and Sheng Chen and Tony Q. S. Quek and Ping Zhang},
   year = {2026},
@@ -871,14 +907,14 @@
   archivePrefix = {arXiv},
   primaryClass = {eess.SP},
   url = {https://arxiv.org/abs/2609.10714}
-}</script>
+}</pre></div>
 </article>
 <article class="publication" id="m3-market-microstructure">
 <h3><a href="https://arxiv.org/abs/2608.19227" target="_blank" rel="noreferrer">M3: A State-Event Generative Foundation Model for Market Microstructure Dynamics</a></h3>
 <p class="authors">Yanzhi Zhang, <strong>Yu Ma</strong>, Yilin Cheng, Jian Li, Yitong Duan</p>
 <p class="venue">arXiv, 2026</p>
-<div class="pub-links"><a href="https://arxiv.org/abs/2608.19227" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — M3: A State-Event Generative Foundation Model for Market Microstructure Dynamics">arXiv Preprint</a><a href="https://github.com/ArthurZhang02/m3-market-microstructure" target="_blank" rel="noreferrer" aria-label="Source Code — M3: A State-Event Generative Foundation Model for Market Microstructure Dynamics">Source Code</a><a href="https://huggingface.co/Arthur210/M3-market-microstructure" target="_blank" rel="noreferrer" aria-label="Model Weights — M3: A State-Event Generative Foundation Model for Market Microstructure Dynamics">Model Weights</a><button type="button" class="bibtex-copy" aria-label="Copy BibTeX" title="Copy BibTeX" hidden>B<b>IB</b>T<sub>E</sub>X</button><output class="bibtex-status" role="status"></output></div>
-<script type="text/plain" class="bibtex-entry">@misc{zhang2026m3stateeventgenerativefoundation,
+<div class="pub-links"><a href="https://arxiv.org/abs/2608.19227" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — M3: A State-Event Generative Foundation Model for Market Microstructure Dynamics">arXiv Preprint</a><a href="https://github.com/ArthurZhang02/m3-market-microstructure" target="_blank" rel="noreferrer" aria-label="Source Code — M3: A State-Event Generative Foundation Model for Market Microstructure Dynamics">Source Code</a><a href="https://huggingface.co/Arthur210/M3-market-microstructure" target="_blank" rel="noreferrer" aria-label="Model Weights — M3: A State-Event Generative Foundation Model for Market Microstructure Dynamics">Model Weights</a><button type="button" class="bibtex-toggle" aria-label="BibTeX" aria-expanded="false" aria-controls="m3-market-microstructure-bibtex" hidden>B<b>IB</b>T<sub>E</sub>X</button></div>
+<div class="bibtex-panel" id="m3-market-microstructure-bibtex" hidden><div class="bibtex-toolbar"><output class="bibtex-status" role="status"></output><button type="button" class="bibtex-copy">Copy BibTeX</button></div><pre class="bibtex-entry">@misc{zhang2026m3stateeventgenerativefoundation,
   title = {M3: A State-Event Generative Foundation Model for Market Microstructure Dynamics},
   author = {Yanzhi Zhang and Yu Ma and Yilin Cheng and Jian Li and Yitong Duan},
   year = {2026},
@@ -886,14 +922,14 @@
   archivePrefix = {arXiv},
   primaryClass = {q-fin.CP},
   url = {https://arxiv.org/abs/2608.19227}
-}</script>
+}</pre></div>
 </article>
 <article class="publication" id="lgvsc">
 <h3><a href="https://doi.org/10.1109/TVT.2026.3705309" target="_blank" rel="noreferrer">LGVSC: A Large-Model-Driven Generative Video Semantic Communication Framework</a></h3>
 <p class="authors"><strong>Yu Ma</strong>, Hang Yin, Li Qiao, Shuo Sun, Zhen Gao, Yin Xu, Wenjun Zhang</p>
 <p class="venue">IEEE TVT 2026</p>
-<div class="pub-links"><a href="https://doi.org/10.1109/TVT.2026.3705309" target="_blank" rel="noreferrer" aria-label="Publisher Page — LGVSC: A Large-Model-Driven Generative Video Semantic Communication Framework">Publisher Page</a><a href="https://arxiv.org/abs/2606.12899" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — LGVSC: A Large-Model-Driven Generative Video Semantic Communication Framework">arXiv Preprint</a><a href="https://github.com/TT2TER/LGVSC" target="_blank" rel="noreferrer" aria-label="Source Code — LGVSC: A Large-Model-Driven Generative Video Semantic Communication Framework">Source Code</a><button type="button" class="bibtex-copy" aria-label="Copy BibTeX" title="Copy BibTeX" hidden>B<b>IB</b>T<sub>E</sub>X</button><output class="bibtex-status" role="status"></output></div>
-<script type="text/plain" class="bibtex-entry">@ARTICLE{ma2026lgvsc,
+<div class="pub-links"><a href="https://doi.org/10.1109/TVT.2026.3705309" target="_blank" rel="noreferrer" aria-label="Publisher Page — LGVSC: A Large-Model-Driven Generative Video Semantic Communication Framework">Publisher Page</a><a href="https://arxiv.org/abs/2606.12899" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — LGVSC: A Large-Model-Driven Generative Video Semantic Communication Framework">arXiv Preprint</a><a href="https://github.com/TT2TER/LGVSC" target="_blank" rel="noreferrer" aria-label="Source Code — LGVSC: A Large-Model-Driven Generative Video Semantic Communication Framework">Source Code</a><button type="button" class="bibtex-toggle" aria-label="BibTeX" aria-expanded="false" aria-controls="lgvsc-bibtex" hidden>B<b>IB</b>T<sub>E</sub>X</button></div>
+<div class="bibtex-panel" id="lgvsc-bibtex" hidden><div class="bibtex-toolbar"><output class="bibtex-status" role="status"></output><button type="button" class="bibtex-copy">Copy BibTeX</button></div><pre class="bibtex-entry">@ARTICLE{ma2026lgvsc,
   author = {Ma, Yu and Yin, Hang and Qiao, Li and Sun, Shuo and Gao, Zhen and Xu, Yin and Zhang, Wenjun},
   journal = {IEEE Transactions on Vehicular Technology},
   title = {LGVSC: A Large-Model-Driven Generative Video Semantic Communication Framework},
@@ -903,14 +939,14 @@
   pages = {23958-23964},
   keywords = {Modeling;Videos;Measurement;Parity check codes;Signal to noise ratio;MPEG 4 Standard;Decoding;Encoding;Depth measurement;Modules (abstract algebra);Generative AI;generative semantic communication;multimodal large model},
   doi = {10.1109/TVT.2026.3705309}
-}</script>
+}</pre></div>
 </article>
 <article class="publication" id="multimodal-video-semantic-communication">
 <h3><a href="https://doi.org/10.1109/TVT.2025.3595688" target="_blank" rel="noreferrer">Generative Video Semantic Communication via Multimodal Semantic Fusion With Large Model</a></h3>
 <p class="authors">Hang Yin, Li Qiao, <strong>Yu Ma</strong>, Shuo Sun, Kan Li, Zhen Gao, Dusit Niyato</p>
 <p class="venue">IEEE TVT 2026</p>
-<div class="pub-links"><a href="https://doi.org/10.1109/TVT.2025.3595688" target="_blank" rel="noreferrer" aria-label="Publisher Page — Generative Video Semantic Communication via Multimodal Semantic Fusion With Large Model">Publisher Page</a><a href="https://arxiv.org/abs/2502.13838" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — Generative Video Semantic Communication via Multimodal Semantic Fusion With Large Model">arXiv Preprint</a><button type="button" class="bibtex-copy" aria-label="Copy BibTeX" title="Copy BibTeX" hidden>B<b>IB</b>T<sub>E</sub>X</button><output class="bibtex-status" role="status"></output></div>
-<script type="text/plain" class="bibtex-entry">@ARTICLE{yin2026gvsc,
+<div class="pub-links"><a href="https://doi.org/10.1109/TVT.2025.3595688" target="_blank" rel="noreferrer" aria-label="Publisher Page — Generative Video Semantic Communication via Multimodal Semantic Fusion With Large Model">Publisher Page</a><a href="https://arxiv.org/abs/2502.13838" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — Generative Video Semantic Communication via Multimodal Semantic Fusion With Large Model">arXiv Preprint</a><button type="button" class="bibtex-toggle" aria-label="BibTeX" aria-expanded="false" aria-controls="multimodal-video-semantic-communication-bibtex" hidden>B<b>IB</b>T<sub>E</sub>X</button></div>
+<div class="bibtex-panel" id="multimodal-video-semantic-communication-bibtex" hidden><div class="bibtex-toolbar"><output class="bibtex-status" role="status"></output><button type="button" class="bibtex-copy">Copy BibTeX</button></div><pre class="bibtex-entry">@ARTICLE{yin2026gvsc,
   author = {Yin, Hang and Qiao, Li and Ma, Yu and Sun, Shuo and Li, Kan and Gao, Zhen and Niyato, Dusit},
   journal = {IEEE Transactions on Vehicular Technology},
   title = {Generative Video Semantic Communication via Multimodal Semantic Fusion With Large Model},
@@ -920,14 +956,14 @@
   pages = {1701-1706},
   keywords = {Videos;Semantics;Visualization;Receivers;Image reconstruction;Signal to noise ratio;Semantic communication;Diffusion models;Propagation losses;Video description;Video semantic communication;visual compression;generative artificial intelligence (GenAI);large model;diffusion model},
   doi = {10.1109/TVT.2025.3595688}
-}</script>
+}</pre></div>
 </article>
 <article class="publication" id="underwater-semantic-transmission">
 <h3><a href="https://ieeexplore.ieee.org/document/11148624" target="_blank" rel="noreferrer">Underwater Image Enhancement-Enabled Semantic Transmission System with Super-Resolution</a></h3>
 <p class="authors">Ye Wang, Zhen Gao, Bole Liu, Shuo Sun, Li Qiao, <strong>Yu Ma</strong></p>
 <p class="venue">IEEE/CIC ICCC 2025</p>
-<div class="pub-links"><a href="https://ieeexplore.ieee.org/document/11148624" target="_blank" rel="noreferrer" aria-label="Publisher Page — Underwater Image Enhancement-Enabled Semantic Transmission System with Super-Resolution">Publisher Page</a><button type="button" class="bibtex-copy" aria-label="Copy BibTeX" title="Copy BibTeX" hidden>B<b>IB</b>T<sub>E</sub>X</button><output class="bibtex-status" role="status"></output></div>
-<script type="text/plain" class="bibtex-entry">@INPROCEEDINGS{wang2025suits,
+<div class="pub-links"><a href="https://ieeexplore.ieee.org/document/11148624" target="_blank" rel="noreferrer" aria-label="Publisher Page — Underwater Image Enhancement-Enabled Semantic Transmission System with Super-Resolution">Publisher Page</a><button type="button" class="bibtex-toggle" aria-label="BibTeX" aria-expanded="false" aria-controls="underwater-semantic-transmission-bibtex" hidden>B<b>IB</b>T<sub>E</sub>X</button></div>
+<div class="bibtex-panel" id="underwater-semantic-transmission-bibtex" hidden><div class="bibtex-toolbar"><output class="bibtex-status" role="status"></output><button type="button" class="bibtex-copy">Copy BibTeX</button></div><pre class="bibtex-entry">@INPROCEEDINGS{wang2025suits,
   author = {Wang, Ye and Gao, Zhen and Liu, Bole and Sun, Shuo and Qiao, Li and Ma, Yu},
   booktitle = {2025 IEEE/CIC International Conference on Communications in China (ICCC)},
   title = {Underwater Image Enhancement-Enabled Semantic Transmission System with Super-Resolution},
@@ -937,14 +973,14 @@
   pages = {1-6},
   keywords = {State feedback;Image coding;Image color analysis;Image communication;Superresolution;Distortion;Robustness;Colored noise;Vehicle dynamics;Signal to noise ratio;Semantic communication;underwater image transmission;super-resolution;joint source-channel coding},
   doi = {10.1109/ICCC65529.2025.11148624}
-}</script>
+}</pre></div>
 </article>
 <article class="publication" id="text-guided-token-communication">
 <h3><a href="https://ieeexplore.ieee.org/document/11149073" target="_blank" rel="noreferrer">Text-Guided Token Communication for Wireless Image Transmission</a></h3>
 <p class="authors">Bole Liu, Li Qiao, Ye Wang, Zhen Gao, <strong>Yu Ma</strong>, Keke Ying, Tong Qin</p>
 <p class="venue">IEEE/CIC ICCC 2025</p>
-<div class="pub-links"><a href="https://ieeexplore.ieee.org/document/11149073" target="_blank" rel="noreferrer" aria-label="Publisher Page — Text-Guided Token Communication for Wireless Image Transmission">Publisher Page</a><a href="https://arxiv.org/abs/2507.05781" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — Text-Guided Token Communication for Wireless Image Transmission">arXiv Preprint</a><button type="button" class="bibtex-copy" aria-label="Copy BibTeX" title="Copy BibTeX" hidden>B<b>IB</b>T<sub>E</sub>X</button><output class="bibtex-status" role="status"></output></div>
-<script type="text/plain" class="bibtex-entry">@INPROCEEDINGS{liu2025textguidedtokencom,
+<div class="pub-links"><a href="https://ieeexplore.ieee.org/document/11149073" target="_blank" rel="noreferrer" aria-label="Publisher Page — Text-Guided Token Communication for Wireless Image Transmission">Publisher Page</a><a href="https://arxiv.org/abs/2507.05781" target="_blank" rel="noreferrer" aria-label="arXiv Preprint — Text-Guided Token Communication for Wireless Image Transmission">arXiv Preprint</a><button type="button" class="bibtex-toggle" aria-label="BibTeX" aria-expanded="false" aria-controls="text-guided-token-communication-bibtex" hidden>B<b>IB</b>T<sub>E</sub>X</button></div>
+<div class="bibtex-panel" id="text-guided-token-communication-bibtex" hidden><div class="bibtex-toolbar"><output class="bibtex-status" role="status"></output><button type="button" class="bibtex-copy">Copy BibTeX</button></div><pre class="bibtex-entry">@INPROCEEDINGS{liu2025textguidedtokencom,
   author = {Liu, Bole and Qiao, Li and Wang, Ye and Gao, Zhen and Ma, Yu and Ying, Keke and Qin, Tong},
   booktitle = {2025 IEEE/CIC International Conference on Communications in China (ICCC)},
   title = {Text-Guided Token Communication for Wireless Image Transmission},
@@ -954,7 +990,7 @@
   pages = {1-6},
   keywords = {Wireless communication;Visualization;Foundation models;Image databases;Image communication;Bandwidth;Web sites;Multimedia communication;Signal to noise ratio;Videos;Token communication;generative semantic communications;cross modality;foundation models;6 G networks},
   doi = {10.1109/ICCC65529.2025.11149073}
-}</script>
+}</pre></div>
 </article>
 </section><section id="recognition"><h2>Recognition</h2>
 <div class="research-block" id="academic-services"><h3>Academic Services</h3><p>Invited Reviewer · IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS (IF=10.3)</p></div>
@@ -965,7 +1001,10 @@
 {
   const host = document.querySelector('#academic-content');
   const content = host.shadowRoot || host;
+  let closeOpenPanel;
   for (const paper of content.querySelectorAll('.publication')) {
+    const toggle = paper.querySelector('.bibtex-toggle');
+    const panel = paper.querySelector('.bibtex-panel');
     const button = paper.querySelector('.bibtex-copy');
     const entry = paper.querySelector('.bibtex-entry').textContent.trim();
     const status = paper.querySelector('.bibtex-status');
@@ -981,7 +1020,20 @@
         window.prompt('Copy BibTeX', entry);
       }
     });
-    button.hidden = false;
+    toggle.addEventListener('click', () => {
+      const shouldOpen = panel.hidden;
+      closeOpenPanel?.();
+      closeOpenPanel = undefined;
+      if (shouldOpen) {
+        panel.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        closeOpenPanel = () => {
+          panel.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+        };
+      }
+    });
+    toggle.hidden = false;
   }
 }
 </script>

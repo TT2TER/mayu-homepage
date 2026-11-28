@@ -33,7 +33,7 @@ for name in ['sitemap.xml','sitemap-baidu.xml']:
  xml=ET.parse(root/'dist'/name);assert [e.text for e in xml.iter() if e.tag.endswith('}loc')]==['https://mayu.my/']
 def papers(text):
  articles=re.findall(r'<article\b[^>]*>([\s\S]*?)</article>',text)
- citation_markup=r'<(?:button|output|script)\b[^>]*class="bibtex-(?:copy|status|entry)"[^>]*>.*?</(?:button|output|script)>'
+ citation_markup=r'<(?:button|output|pre)\b[^>]*class="bibtex-(?:toggle|copy|status|entry)"[^>]*>.*?</(?:button|output|pre)>'
  visible_articles=[re.sub(citation_markup,'',article,flags=re.S) for article in articles]
  visible_articles=[re.sub(r'>(publisher page|source code|model weights|arXiv preprint)</a>',lambda m:m[0].lower(),article,flags=re.I) for article in visible_articles]
  return [re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',a))).strip() for a in visible_articles]
