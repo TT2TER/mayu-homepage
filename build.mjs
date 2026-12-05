@@ -32,8 +32,6 @@ function scopeCSS(css){
 const template=/<template shadowrootmode="open"><style>([\s\S]*?)<\/style>([\s\S]*?)<\/template>/;
 if(!template.test(html))throw Error('Academic content template missing');
 html=html.replace(template,(_,css,body)=>'<style>#academic-content,#academic-content *{all:revert;box-sizing:border-box}\n'+scopeCSS(css)+'</style>'+body.replace('<main>','<div class="academic-sections">').replace('</main>','</div>'));
-html=html.replace('<canvas data-photo=',()=>'<h1 class="accessible-name">Yu Ma <span lang="zh-CN">马煜</span></h1><canvas data-photo=');
-html=html.replace('</head>','<style>.accessible-name{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style></head>');
 if(html.includes('shadowrootmode'))throw Error('Shadow content remained in production HTML');
 const dist=path.join(root,'dist');await rm(dist,{recursive:true,force:true});await mkdir(path.join(dist,'assets','fonts'),{recursive:true});
 const assets={};
