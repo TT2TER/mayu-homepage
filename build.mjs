@@ -35,21 +35,25 @@ html=html.replace(template,(_,css,body)=>'<style>#academic-content,#academic-con
 html=html.replace('<canvas data-photo=',()=>'<h1 class="accessible-name">Yu Ma <span lang="zh-CN">马煜</span></h1><canvas data-photo=');
 html=html.replace('</head>','<style>.accessible-name{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style></head>');
 if(html.includes('shadowrootmode'))throw Error('Shadow content remained in production HTML');
-const dist=path.join(root,'dist');await rm(dist,{recursive:true,force:true});await mkdir(path.join(dist,'assets'),{recursive:true});
+const dist=path.join(root,'dist');await rm(dist,{recursive:true,force:true});await mkdir(path.join(dist,'assets','fonts'),{recursive:true});
 const assets={};
-for(const name of ['mountain-display.avif','mountain-progressive.jpg','scene-depth.png','hero-preview.webp']){
- const bytes=await readFile(path.join(root,'design/site/assets',name));
+for(const relativePath of ['mountain-display.avif','mountain-progressive.jpg','scene-depth.png','hero-preview.webp','fonts/URWClassico-Bold-subset.woff2']){
+ const name=path.posix.basename(relativePath);
+ const bytes=await readFile(path.join(root,'design/site/assets',relativePath));
  const ext=path.extname(name),stem=path.basename(name,ext),hash=createHash('sha256').update(bytes).digest('hex').slice(0,12);
- const target=`assets/${stem}.${hash}${ext}`;
+ const target=path.posix.join('assets',path.posix.dirname(relativePath),`${stem}.${hash}${ext}`);
  assets[name]={url:target,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
  await writeFile(path.join(dist,target),bytes);
- html=html.replaceAll('assets/'+name,target);
+ html=html.replaceAll('assets/'+relativePath,target);
 }
 await writeFile(path.join(root,'index.html'),html);await writeFile(path.join(dist,'index.html'),html);
 for(const name of ['style.css','robots.txt','sitemap.xml','sitemap-baidu.xml','_redirects'])await copyFile(path.join(root,name),path.join(dist,name));
 // Keep the published JPEG URL available for external references and old documents.
 await copyFile(path.join(root,'design/site/assets/mountain-display.jpg'),path.join(dist,'assets/mountain-display.jpg'));
 await copyFile(path.join(root,'design/site/assets/scene-depth.png'),path.join(dist,'assets/scene-depth.png'));
+for(const name of ['URWClassico-Bold.ttf','URWClassico-LICENSE.txt','URWClassico-NOTICE.txt','URWClassico-subset.py']){
+ await copyFile(path.join(root,'design/site/assets/fonts',name),path.join(dist,'assets','fonts',name));
+}
 await writeFile(path.join(dist,'asset-manifest.json'),JSON.stringify(assets,null,2));
 const preview=process.env.DEPLOY_TARGET==='preview';
 let headers=Object.values(assets).map(a=>`/${a.url}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('\n');

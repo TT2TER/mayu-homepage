@@ -1,3 +1,13 @@
+/* Font source and license: assets/fonts/URWClassico-NOTICE.txt */
+@font-face {
+ font-family:"URW Classico";
+ src:url("assets/fonts/URWClassico-Bold-subset.woff2") format("woff2");
+ font-weight:700;
+ font-style:normal;
+ font-display:swap;
+}
+:root {--heading-font:"URW Classico",Optima,"Segoe UI",Arial,sans-serif}
+
 /* Keep the approved desktop scene. Narrower windows reveal its left-hand crop.
    At 750px the visible fraction reaches 1/1.92; below it scale that crop as a unit.
    Canvas dimensions, terrain masks and pointer coordinates share one geometry. */
@@ -62,7 +72,6 @@
   padding:clamp(16px,2.5vw,36px) 4%;
   background:transparent;
   color:#fff;
-  text-shadow:0 1px 7px #0b192f99;
  }
  .printed-study.pv-left .site-header nav {
   font-size:clamp(12px,1.9vw,17px);
@@ -71,9 +80,84 @@
  .printed-study.pv-left .page-down {top:auto;bottom:14px}
 }
 @media screen and (max-width:749.98px) {
- /* Compact black shadows keep white links legible over bright snow on phones. */
- .printed-study.pv-left .site-header nav a {text-shadow:0 1px 2px #000,0 2px 5px #000}
  .printed-study.pv-left .about-landscape {padding-bottom:28px}
  .printed-study.pv-left .identity .contact-row {margin-top:clamp(9px,1.6vw,12px);gap:clamp(3px,.533333vw,4px)}
  .printed-study.pv-left .page-down {left:auto;right:12px;transform:none;bottom:10px}
+}
+
+@media screen {
+ html {scroll-padding-top:clamp(50px,6vw,84px)}
+ .printed-study.pv-left .site-header nav {font-family:var(--heading-font);font-weight:700;letter-spacing:.01em}
+ .printed-study.pv-left .site-header nav a {
+  position:relative;
+  inset-block-start:.2em;
+  text-shadow:0 .083em .167em #000,0 .167em .417em #000;
+ }
+ .printed-study.pv-left > main > .site-header {z-index:10}
+ .printed-study.pv-left > main > .site-header.has-floating-nav {position:fixed}
+ .printed-study.pv-left .has-floating-nav nav {
+  position:relative;
+  isolation:isolate;
+ }
+ .printed-study.pv-left .site-header .nav-backdrop {display:none}
+ .printed-study.pv-left .has-floating-nav.is-floating .nav-backdrop {
+  display:block;
+  position:absolute;
+  inset:-8px -10px;
+  z-index:-2;
+  border-radius:999px;
+  pointer-events:none;
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+ }
+ .printed-study.pv-left .has-floating-nav nav::before,
+ .printed-study.pv-left .has-floating-nav nav::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:999px;
+ }
+ .printed-study.pv-left .has-floating-nav nav::before {
+  inset:-8px -10px;
+  border:1px solid #ffffff44;
+  background:linear-gradient(90deg,transparent 5%,#ffffff24 22%,#ffffff6b 50%,#ffffff24 78%,transparent 95%)
+                 center top / 100% 1px no-repeat,
+             radial-gradient(ellipse 52% 95% at 50% -55%,#ffffff80,transparent 92%),
+             linear-gradient(180deg,#ffffff0e,transparent 55%),#172b432b;
+  box-shadow:inset 0 -1px 0 #00000018,0 2px 6px #14223122;
+  opacity:0;
+  transition:opacity 100ms ease;
+ }
+ .printed-study.pv-left .has-floating-nav.is-floating nav::before {opacity:1}
+ .printed-study.pv-left .has-floating-nav nav::after {
+  inset:-4px auto -4px -7px;
+  box-sizing:border-box;
+  width:calc(var(--selection-width, 0px) + 14px);
+  transform:translateX(var(--selection-left, 0px));
+  opacity:0;
+  transition:opacity 90ms ease;
+  background:radial-gradient(ellipse 52% 34% at 50% 0%,#ffffff80,transparent),
+             linear-gradient(180deg,#ffffff20,transparent 55%,#ffffff14);
+  border:1px solid #ffffff40;
+  box-shadow:inset 0 -1px 0 #ffffff35,0 1px 4px #14223132;
+ }
+ .printed-study.pv-left .has-floating-nav nav.has-selection::after {opacity:1}
+ .printed-study.pv-left .has-floating-nav nav.moves-selection::after {
+  transition:transform var(--selection-duration,250ms) cubic-bezier(.22,.75,.3,1),width var(--selection-duration,250ms) cubic-bezier(.22,.75,.3,1),opacity 90ms ease;
+ }
+ .printed-study.pv-left .has-floating-nav nav.click-selection {--selection-duration:140ms}
+}
+@media screen and (min-width:750px) {
+ .printed-study.pv-left .site-header nav a {
+  text-shadow:0 .06em .13em #000d,0 .12em .3em #000a;
+ }
+}
+@media (prefers-reduced-motion:reduce) {
+ .printed-study.pv-left .has-floating-nav nav::before,
+ .printed-study.pv-left .has-floating-nav nav::after,
+ .printed-study.pv-left .has-floating-nav nav.moves-selection::after {transition:none}
+}
+@media print {
+ .printed-study.pv-left > main > .site-header {display:none}
 }

@@ -8,7 +8,7 @@
   const inspection=review==='inspection',held=review&&params.has('at')?Math.max(0,Number(params.get('at'))||0):null;
   const fixedPointer=review&&params.has('x')&&params.has('y')?{x:Number(params.get('x')),y:Number(params.get('y'))}:null;
   let target=fixedPointer||(review==='hover'?{x:3000,y:770}:review==='foreground'?{x:2200,y:2400}:null),focus=target?{...target}:null,intensity=target?1:0;
-  let ready=false,raf=0,wake=0,lastFrame=0,start=performance.now(),heroVisible=true;
+  let ready=false,raf=0,wake=0,lastFrame=0,start=performance.now(),heroVisible=true,scrollSettle=0;
   const photo=document.querySelector('.scene-photo')||new Image();photo.fetchPriority='high';
   if(!photo.getAttribute('src'))photo.src=canvas.dataset.photoAvif||canvas.dataset.photo||'assets/mountain-original.jpg';
   async function decodePhoto(){
@@ -115,11 +115,20 @@
     const live=held===null&&!reduced.matches,active=live&&network.render(null,{now:now-start});
     if(changing||active||(live&&idleFrame.active))raf=requestAnimationFrame(tick);else{lastFrame=0;if(live){const delay=Math.min(network.nextWake(now-start),idleFrame.nextWake);if(Number.isFinite(delay))wake=setTimeout(schedule,Math.max(1,delay));}}
   }
-  function schedule(){clearTimeout(wake);wake=0;if(ready&&!document.hidden&&heroVisible&&!raf)raf=requestAnimationFrame(tick);}
+  function schedule(){clearTimeout(wake);wake=0;if(ready&&!document.hidden&&heroVisible&&(!scrollSettle||canvas.dataset.rendered!=='true')&&!raf)raf=requestAnimationFrame(tick);}
   function move(e){activity();const b=canvas.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom)return;target={x:C.x+(e.clientX-b.left)/b.width*C.width,y:C.y+(e.clientY-b.top)/b.height*C.height};canvas.dataset.pointerX=target.x.toFixed(2);canvas.dataset.pointerY=target.y.toFixed(2);schedule();}
   hero.addEventListener('pointermove',move);hero.addEventListener('pointerdown',move);hero.addEventListener('pointerleave',()=>{if(!review){target=null;schedule();}});
   canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape'].includes(e.key))return;e.preventDefault();activity();if(e.key==='Escape')target=null;else{const p=target||{x:2200,y:2400};target={x:clamp(p.x+({ArrowLeft:-120,ArrowRight:120}[e.key]||0),0,W),y:clamp(p.y+({ArrowUp:-100,ArrowDown:100}[e.key]||0),C.y,C.y+C.height)};}schedule();});
   function stop(){clearTimeout(wake);cancelAnimationFrame(raf);wake=raf=0;lastFrame=0;}
+  // Keep the last painted canvas visible while scrolling and resume when it settles.
+  window.addEventListener('scroll',()=>{
+    if(!scrollSettle&&heroVisible&&raf&&canvas.dataset.rendered==='true')stop();
+    clearTimeout(scrollSettle);
+    scrollSettle=setTimeout(()=>{
+      scrollSettle=0;
+      if(heroVisible)schedule();
+    },100);
+  },{passive:true});
   document.addEventListener('visibilitychange',()=>document.hidden?stop():(activity(),schedule()));new IntersectionObserver(es=>{heroVisible=es[0].isIntersecting;if(heroVisible){activity();schedule();}else stop();}).observe(hero);reduced.addEventListener('change',schedule);
   function resize(){
     if(!ready)return;

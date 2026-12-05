@@ -1,0 +1,10 @@
+URW Classico Bold
+Copyright 2014 by (URW)++ Design & Development.
+Distributed under the Aladdin Free Public License, version 9. See URWClassico-LICENSE.txt.
+
+Source: URWClassico-Bold.ttf from @ksilvennoinen/urw-classico 1.0.0.
+Artifex source blob: e2706d8edc7c0f160be22ecc59230754cc0e52ce.
+https://github.com/ArtifexSoftware/ghostpdl/blob/6f1da3c990ab7de4c3218bf8beff21f19449b284/pcl/urwfonts/URWClassico-Bold.ttf
+
+Codex created the WOFF2 subset on 2026-12-06 for the homepage navigation and designated headings. To reproduce it with fontTools and Brotli, run:
+python3 assets/fonts/URWClassico-subset.py index.html
