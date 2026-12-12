@@ -5,6 +5,24 @@ const variants=['corrected','expressive'],all=variant=>Data.ridges.flatMap(r=>Ma
 function independentY(points,x){if(x<=points[0][0])return points[0][1];for(let i=1;i<points.length;i++)if(points[i][0]>=x){const a=points[i-1],b=points[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return points.at(-1)[1];}
 function correlation(a,b){const ma=mean(a),mb=mean(b),x=a.map(v=>v-ma),y=b.map(v=>v-mb);return x.reduce((s,v,i)=>s+v*y[i],0)/Math.sqrt(x.reduce((s,v)=>s+v*v,0)*y.reduce((s,v)=>s+v*v,0));}
 
+test('shared gradient samples and candle highlights use the same terrain coordinates',()=>{
+  for(const r of Data.ridges){
+    const bars=Market.create(r,{variant:'expressive'}),profile=Ridge.contour(r.points);
+    const price=Market.pricePath(r,bars),ma=Market.movingAveragePath(r,bars);
+    assert.deepEqual([price[0][0],price.at(-1)[0]],[ma[0][0],ma.at(-1)[0]]);
+    for(const bar of bars)assert.equal(bar.closeY,profile.at(bar.x).y);
+  }
+});
+test('contour lookup retains vertical edges, vertex tolerance and folded outlines',()=>{
+  const profile=Ridge.contour([[0,4],[3,4],[3,1],[6,1]]);
+  assert.deepEqual(profile.at(3),{x:3,y:1,s:6});
+  assert.equal(profile.at(3-5e-9).y,1);
+  assert.equal(profile.at(3-2e-8).y,4);
+  assert.equal(profile.at(6+2e-8),null);
+  assert.equal(Ridge.contour([[0,4],[6,4],[0,0]]).at(3).y,2);
+  assert.equal(Ridge.contour([]).at(3),null);
+});
+
 test('both variants retain counts, common increasing centers and ten-percent narrower K3 bodies',()=>{
   for(const r of Data.ridges){const a=Market.create(r),b=Market.create(r,{variant:'expressive'}),legacy=Ridge.createCandles(r.points,{id:r.id,depth:r.depth,profile:'active',count:Core.candleCount(r)}),step=(r.points.at(-1)[0]-r.points[0][0])/a.length;
     assert.equal(a.length,Core.candleCount(r));assert.deepEqual(a.map(b=>[b.x,b.bodyWidth]),b.map(b=>[b.x,b.bodyWidth]));

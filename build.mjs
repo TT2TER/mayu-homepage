@@ -1,11 +1,14 @@
 import {mkdir,readFile,writeFile,copyFile,rm} from 'node:fs/promises';
-import {execFileSync} from 'node:child_process';
+import {pageWithScene,sceneSource} from './design/site/build-single.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 const root=path.dirname(fileURLToPath(import.meta.url));
-execFileSync(process.execPath,[path.join(root,'design/site/build-single.mjs')],{stdio:'inherit'});
-let html=await readFile(path.join(root,'design/site/index.html'),'utf8');
+// Deliver the original preview with the first document bytes. Keep the AVIF
+// preload, but let the renderer request its depth texture when it starts.
+let html=pageWithScene('assets/scene.js')
+ .replace('<link rel="preload" as="image" href="assets/hero-preview.webp" fetchpriority="high">','')
+ .replace('<link rel="preload" as="image" href="assets/scene-depth.png">','');
 const seo=await readFile(path.join(root,'seo-head.html'),'utf8');
 html=html.replace(/<title>[\s\S]*?<\/title>/,'').replace('</head>',()=>seo+'\n</head>');
 // Scope the previously isolated academic styles while making its text available
@@ -35,14 +38,16 @@ html=html.replace(template,(_,css,body)=>'<style>#academic-content,#academic-con
 if(html.includes('shadowrootmode'))throw Error('Shadow content remained in production HTML');
 const dist=path.join(root,'dist');await rm(dist,{recursive:true,force:true});await mkdir(path.join(dist,'assets','fonts'),{recursive:true});
 const assets={};
-for(const relativePath of ['mountain-display.avif','mountain-progressive.jpg','scene-depth.png','hero-preview.webp','fonts/URWClassico-Bold-subset.woff2']){
+for(const relativePath of ['mountain-display.avif','mountain-progressive.jpg','scene-depth.png','hero-preview.webp','fonts/URWClassico-Bold-subset.woff2','scene.js']){
  const name=path.posix.basename(relativePath);
- const bytes=await readFile(path.join(root,'design/site/assets',relativePath));
+ const bytes=name==='scene.js'?Buffer.from(sceneSource):await readFile(path.join(root,'design/site/assets',relativePath));
  const ext=path.extname(name),stem=path.basename(name,ext),hash=createHash('sha256').update(bytes).digest('hex').slice(0,12);
  const target=path.posix.join('assets',path.posix.dirname(relativePath),`${stem}.${hash}${ext}`);
  assets[name]={url:target,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
  await writeFile(path.join(dist,target),bytes);
- html=html.replaceAll('assets/'+relativePath,target);
+ // Retain the hashed preview URL for previously cached pages.
+ const url=name==='hero-preview.webp'?'data:image/webp;base64,'+bytes.toString('base64'):target;
+ html=html.replaceAll('assets/'+relativePath,url);
 }
 await writeFile(path.join(root,'index.html'),html);await writeFile(path.join(dist,'index.html'),html);
 for(const name of ['style.css','robots.txt','sitemap.xml','sitemap-baidu.xml','_redirects'])await copyFile(path.join(root,name),path.join(dist,name));

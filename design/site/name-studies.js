@@ -84,26 +84,34 @@
     const mask = canvas(width, height), c = mask.getContext('2d', { willReadFrequently: true });
     if (!artwork) throw new Error('Await NameStudies.ready before drawing the name.');
     c.drawImage(artwork[0], 0, 0);
-    const last = canvas(width, height), lc = last.getContext('2d', { willReadFrequently: true });
-    lc.drawImage(artwork[1], 0, 0);
     const { xScale, yScale } = lettering;
     const pixels = c.getImageData(0, 0, width, height).data;
-    const lastPixels = lc.getImageData(0, 0, width, height).data;
-    return { mask, width, height, pixels, lastPixels, glyphs: components(pixels, width, height),
-      inkBounds: alphaBounds(pixels, width, height), lastGlyphBounds: alphaBounds(lastPixels, width, height),
-      xScale, yScale };
+    // Only the occlusion audit needs the separate final-letter mask.
+    let lastPixels, lastGlyphBounds, inkBounds;
+    return { mask, width, height, pixels, glyphs: components(pixels, width, height),
+      xScale, yScale,
+      get inkBounds() { return inkBounds ??= alphaBounds(pixels, width, height); },
+      get lastPixels() {
+        if (!lastPixels) {
+          const lc = canvas(width, height).getContext('2d', { willReadFrequently: true });
+          lc.drawImage(artwork[1], 0, 0);
+          lastPixels = lc.getImageData(0, 0, width, height).data;
+        }
+        return lastPixels;
+      },
+      get lastGlyphBounds() { return lastGlyphBounds ??= alphaBounds(this.lastPixels, width, height); }
+    };
   }
   function tint(mask, color) {
     const out = canvas(mask.width, mask.height), c = out.getContext('2d');
     c.drawImage(mask, 0, 0); c.globalCompositeOperation = 'source-in';
     c.fillStyle = color; c.fillRect(0, 0, out.width, out.height); return out;
   }
-  function projectedShadow(maskData, dx, dy, softness) {
+  function projectedShadow(source, glyphs, dx, dy, softness) {
     const out = canvas(SHADOW_FRAME.width, SHADOW_FRAME.height), c = out.getContext('2d');
-    const source = tint(maskData.mask, SHADOW.color);
     // Each disconnected letter meets its own lowest ink row. Project its height
     // onto the image's rocky ground, preserving counters and spaces between letters.
-    for (const g of maskData.glyphs) {
+    for (const g of glyphs) {
       const footY = FRAME.y + (g.y1 + 1) / SCALE;
       c.save(); c.translate(FRAME.x + g.x0 / SCALE - SHADOW_FRAME.x, footY - SHADOW_FRAME.y);
       c.transform(1, 0, -dx / INK.height, -dy / INK.height, 0, 0);
@@ -122,10 +130,14 @@
   function material(id) {
     id = resolve(id); if (cache.has(id)) return cache.get(id);
     const mask = makeMask();
+    const source = tint(mask.mask, SHADOW.color);
     const result = { front: mask.mask, mask, frontPixels: mask.pixels,
-      shadow: projectedShadow(mask, LIGHT.groundShadowTipOffset.x, LIGHT.groundShadowTipOffset.y, SHADOW.softness),
-      contactShadow: projectedShadow(mask, 19, 8, 1) };
-    geometry[id] = { inkBounds: mask.inkBounds, alphaBounds: mask.inkBounds, lastGlyphBounds: mask.lastGlyphBounds,
+      shadow: projectedShadow(source, mask.glyphs, LIGHT.groundShadowTipOffset.x, LIGHT.groundShadowTipOffset.y, SHADOW.softness),
+      contactShadow: projectedShadow(source, mask.glyphs, 19, 8, 1) };
+    geometry[id] = {
+      get inkBounds() { return mask.inkBounds; },
+      get alphaBounds() { return mask.inkBounds; },
+      get lastGlyphBounds() { return mask.lastGlyphBounds; },
       xScale: mask.xScale, yScale: mask.yScale, font: lettering ? 'fixed Yu Ma artwork' : FONT, placement: INK,
       placementChange: { x: 28, y: 110, originalBaseline: 1240 },
       faceColor: '#ffffff', light: LIGHT,
@@ -151,10 +163,10 @@
   }
   function auditOcclusion(id, containsPoint) {
     if (typeof containsPoint !== 'function') throw new TypeError('A foreground containsPoint function is required.');
-    const tex = material(resolve(id)), m = tex.mask; let finalGlyphInk = 0, hiddenFinalGlyphInk = 0;
+    const tex = material(resolve(id)), m = tex.mask, lastPixels = m.lastPixels; let finalGlyphInk = 0, hiddenFinalGlyphInk = 0;
     for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) {
       const k = (y * m.width + x) * 4;
-      if (m.lastPixels[k + 3] < 128 || tex.frontPixels[k + 3] < 70) continue;
+      if (lastPixels[k + 3] < 128 || tex.frontPixels[k + 3] < 70) continue;
       finalGlyphInk++;
       if (containsPoint(FRAME.x + (x + .5) / SCALE, FRAME.y + (y + .5) / SCALE)) hiddenFinalGlyphInk++;
     }

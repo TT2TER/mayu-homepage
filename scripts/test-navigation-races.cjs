@@ -5,7 +5,7 @@ function harness(){
  const host={shadowRoot:null,querySelector(selector){return section(selector.slice(1))}};
  class Anchor{constructor(hash){this.hash=hash}getAttribute(){return this.hash}}
  const dispatch=(type,event={})=>{for(const f of events[type]||[])f(event)};
- const c={document:{querySelector(){return host},addEventListener(type,f){(events[type]??=[]).push(f)}},HTMLAnchorElement:Anchor,CSS:{escape:s=>s},performance:{timeOrigin:1,getEntriesByType:()=>[{type:'reload'}]},location:{hash:''},scrollX:0,scrollY:0,matchMedia:()=>({matches:true}),requestAnimationFrame:f=>{frames.push(f)},addEventListener(type,f){(events[type]??=[]).push(f)}};
+ const c={document:{querySelector(selector){return selector==='#academic-content'?host:null},addEventListener(type,f){(events[type]??=[]).push(f)}},HTMLAnchorElement:Anchor,CSS:{escape:s=>s},performance:{timeOrigin:1,getEntriesByType:()=>[{type:'reload'}]},location:{hash:''},scrollX:0,scrollY:0,matchMedia:()=>({matches:true}),requestAnimationFrame:f=>{frames.push(f)},addEventListener(type,f){(events[type]??=[]).push(f)}};
  c.history={get state(){return stack[index].state},replaceState(state){stack[index].state=state},pushState(state,_,hash){stack.splice(index+1);stack.push({state,hash});index++;c.location.hash=hash}};
  c.scrollTo=({left=0,top=0})=>{c.scrollX=left;c.scrollY=top;dispatch('scroll')};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../design/site/academic-navigation.js'),'utf8'),c);

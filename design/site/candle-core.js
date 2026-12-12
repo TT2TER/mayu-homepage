@@ -48,9 +48,23 @@
     const xs = clean.map(([x]) => x);
     const minX = xs.length ? Math.min(...xs) : 0;
     const maxX = xs.length ? Math.max(...xs) : 0;
+    // Mountain profiles run left to right. Keep the exhaustive search for
+    // folded outlines and include both sides of a vertex within the tolerance.
+    const ordered = segments.every(s => s.x0 <= s.x1);
     const at = (x) => {
       let found = null;
-      for (const segment of segments) {
+      let first = 0;
+      if (ordered) {
+        let end = segments.length;
+        while (first < end) {
+          const mid = (first + end) >>> 1;
+          if (segments[mid].x1 + 1e-8 < x) first = mid + 1;
+          else end = mid;
+        }
+      }
+      for (let i = first; i < segments.length; i++) {
+        const segment = segments[i];
+        if (ordered && segment.x0 - 1e-8 > x) break;
         if (x < Math.min(segment.x0, segment.x1) - 1e-8 || x > Math.max(segment.x0, segment.x1) + 1e-8) continue;
         const vertical = segment.x0 === segment.x1;
         const t = vertical ? (segment.y0 <= segment.y1 ? 0 : 1) : clamp((x - segment.x0) / (segment.x1 - segment.x0), 0, 1);

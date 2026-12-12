@@ -25,7 +25,18 @@
   const depthReady=depth?depth.decode().catch(()=>null):Promise.resolve();
   const cairnShape=new Path2D();cairnShape.moveTo(...CairnMask.points[0]);for(const p of CairnMask.points.slice(1))cairnShape.lineTo(...p);cairnShape.closePath();
   const network=SignalNetwork.create({nodes:SceneData.nodes,seed:'mayu-r10'});
-  const markets=SceneData.ridges.map(r=>{const candles=MarketCandles.create(r,{variant:'expressive'});return{...r,profile:RidgeCandles.contour(r.points),candles,pricePath:MarketCandles.pricePath(r,candles),ma5Path:MarketCandles.movingAveragePath(r,candles)};});
+  const markets=SceneData.ridges.map(r=>{
+    const candles=MarketCandles.create(r,{variant:'expressive'}),profile=RidgeCandles.contour(r.points);
+    const pricePath=MarketCandles.pricePath(r,candles),ma5Path=MarketCandles.movingAveragePath(r,candles);
+    // Both lines span the same ridge. Their gradient stops sample the original
+    // contour, even where the moving average departs from it.
+    const x0=pricePath[0][0],x1=pricePath.at(-1)[0],count=Math.max(24,Math.ceil((x1-x0)/12));
+    const stops=Array.from({length:count+1},(_,i)=>{
+      const t=i/count,x=x0+(x1-x0)*t;
+      return {t,x,y:profile.at(clamp(x,profile.minX,profile.maxX)).y,alpha:0};
+    });
+    return {...r,profile,candles,pricePath,ma5Path,stops};
+  });
   const idleSweep=IdleMarketSweep.create(markets);
   let idleFrame=idleSweep.frame(0);
   function activity(){const time=performance.now()-start;idleSweep.activity(time);canvas.dataset.lastActivity=time.toFixed(2);}
@@ -39,14 +50,16 @@
   function frameMarkets(sc,now){
     idleFrame=idleSweep.frame(held??now,reduced.matches||(held!==null&&review!=='idle'));
     canvas.dataset.idleTime=(held??now).toFixed(2);canvas.dataset.idleNext=String(idleFrame.nextWake);canvas.dataset.idleState=idleFrame.state;canvas.dataset.idleGroup=idleFrame.ids.join(',');canvas.dataset.idleX=idleFrame.x?.toFixed(2)||'';
-    const projection=SceneCore.foregroundProjection(focus,sc,markets);
+    const pointer=focus&&intensity>=.001&&idleFrame.pointerWeight>0;
+    const projection=pointer?SceneCore.foregroundProjection(focus,sc,markets):null;
     return markets.map(r=>{
-      const energy=focus?Math.exp(-.5*(nearest(focus,r)/(125/sc))**2):0;
-      const heat=x=>{
+      const sweeping=idleFrame.active&&idleFrame.ids.includes(r.id);
+      if(!inspection&&!pointer&&!sweeping)return {...r,heat:null};
+      const energy=pointer?Math.exp(-.5*(nearest(focus,r)/(125/sc))**2):0;
+      const heat=(x,y)=>{
         if(inspection)return 1;
         const automatic=idleSweep.heat(idleFrame,r.id,x);
-        if(!focus||intensity<.001)return automatic;
-        const y=r.profile.at(clamp(x,r.profile.minX,r.profile.maxX)).y;
+        if(!pointer)return automatic;
         const direct=intensity*energy*Math.exp(-.5*(Math.hypot(x-focus.x,y-focus.y)/(105/sc))**2);
         const projected=intensity*.95*SceneCore.foregroundHeat(projection,r.id,x);
         return Math.max(Math.max(direct,projected)*idleFrame.pointerWeight,automatic);
@@ -54,23 +67,31 @@
       return {...r,heat};
     });
   }
-  function graphLine(out,points,color,width,r){
-    if(points.length<2)return;
-    // One path with continuous opacity avoids overlapping caps and hard cutoffs.
-    const x0=points[0][0],x1=points.at(-1)[0],gradient=out.createLinearGradient(x0,0,x1,0);
-    const hex=color.slice(1),rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)).join(',');
-    const count=Math.max(24,Math.ceil((x1-x0)/12));let max=0;
-    for(let i=0;i<=count;i++){const t=i/count,h=clamp(r.heat(x0+(x1-x0)*t)*1.15);max=Math.max(max,h);gradient.addColorStop(t,'rgba('+rgb+','+h+')');}
-    if(max<.001)return;
-    out.save();out.globalAlpha=1;out.globalCompositeOperation='source-over';out.strokeStyle=gradient;out.lineWidth=width;out.lineJoin='round';out.lineCap='round';out.beginPath();out.moveTo(...points[0]);for(const p of points.slice(1))out.lineTo(...p);out.stroke();out.restore();
+  function graphLine(out,points,rgb,stops){
+    const gradient=out.createLinearGradient(points[0][0],0,points.at(-1)[0],0);
+    for(const {t,alpha} of stops)gradient.addColorStop(t,'rgba('+rgb+','+alpha+')');
+    out.save();out.globalAlpha=1;out.globalCompositeOperation='source-over';out.strokeStyle=gradient;out.lineWidth=3.6;out.lineJoin='round';out.lineCap='round';
+    out.beginPath();out.moveTo(...points[0]);
+    for(let i=1;i<points.length;i++)out.lineTo(...points[i]);
+    out.stroke();out.restore();
   }
   function drawLines(out,ridges){
-    for(const r of ridges){graphLine(out,r.pricePath,'#ff8700',3.6,r);graphLine(out,r.ma5Path,'#69d7ff',3.6,r);}
+    for(const r of ridges){
+      if(!r.heat)continue;
+      let max=0;
+      for(const stop of r.stops){
+        stop.alpha=clamp(r.heat(stop.x,stop.y)*1.15);
+        max=Math.max(max,stop.alpha);
+      }
+      if(max<.001)continue;
+      graphLine(out,r.pricePath,'255,135,0',r.stops);
+      graphLine(out,r.ma5Path,'105,215,255',r.stops);
+    }
   }
   function drawCandles(out,ridges){
     out.save();out.globalCompositeOperation='source-over';out.lineCap='butt';
     for(const r of ridges)for(const b of r.candles){
-      const hot=clamp(r.heat(b.x)*1.2),color=b.rising?'#35ffa2':'#ff3868',top=Math.min(b.openY,b.closeY),h=Math.max(2,Math.abs(b.closeY-b.openY));
+      const hot=r.heat?clamp(r.heat(b.x,b.closeY)*1.2):0,color=b.rising?'#35ffa2':'#ff3868',top=Math.min(b.openY,b.closeY),h=Math.max(2,Math.abs(b.closeY-b.openY));
       const left=b.x-b.bodyWidth/2,bottom=top+h;
       const body=(ink,width)=>{
         out.fillStyle=ink;out.strokeStyle=ink;
@@ -98,21 +119,29 @@
     ctx.drawImage(photo,0,0,W,H);SceneDepth.draw(ctx,{mode:'background',data:SceneData,cairn:CairnMask,texture:depth?.naturalWidth?depth:null});NameStudies.drawGroundShadow(ctx,{variant:'solid-flat',photo});
     // Back to front: photo/depth, shadow, signals, chart lines, candle bodies,
     // opaque flat name, original foreground cairn, then letter shadows on its rock faces.
-    network.render(ctx,{now:held??now,reducedMotion:reduced.matches});
+    const transmitting=network.render(ctx,{now:held??now,reducedMotion:reduced.matches});
     const ridges=frameMarkets(w/C.width,now);drawLines(ctx,ridges);drawCandles(ctx,ridges);NameStudies.drawMiddle(ctx,{variant:'solid-flat',photo});
     ctx.save();ctx.clip(cairnShape);ctx.drawImage(photo,0,0,W,H);
     if(!(review&&params.get('stone')==='off'))NameStudies.drawGroundShadow(ctx,{variant:'solid-flat',photo});
     ctx.restore();ctx.restore();
-    canvas.dataset.rendered='true';canvas.dataset.preset=review||'final';canvas.dataset.context=ctx.isContextLost?.()?'lost':'ready';
-    hero.dataset.sceneState=canvas.dataset.context==='lost'?'fallback':'ready';
+    if(canvas.dataset.rendered!=='true'){
+      canvas.dataset.rendered='true';
+      canvas.dataset.preset=review||'final';
+    }
+    const context=ctx.isContextLost?.()?'lost':'ready';
+    if(canvas.dataset.context!==context){
+      canvas.dataset.context=context;
+      hero.dataset.sceneState=context==='lost'?'fallback':'ready';
+    }
+    return transmitting;
   }
   function tick(now){
     raf=0;if(!ready||document.hidden||!heroVisible)return;
     const dt=Math.min(50,lastFrame?now-lastFrame:16),ease=reduced.matches?1:1-Math.exp(-dt/65);lastFrame=now;
     if(target){if(!focus)focus={...target};focus.x+=(target.x-focus.x)*ease;focus.y+=(target.y-focus.y)*ease;intensity+=(1-intensity)*ease;}else intensity*=Math.exp(-dt/150);
-    render(now-start);
+    const transmitting=render(now-start);
     const changing=target&&focus&&(Math.hypot(target.x-focus.x,target.y-focus.y)>.25||intensity<.998)||!target&&intensity>.003;
-    const live=held===null&&!reduced.matches,active=live&&network.render(null,{now:now-start});
+    const live=held===null&&!reduced.matches,active=live&&transmitting;
     if(changing||active||(live&&idleFrame.active))raf=requestAnimationFrame(tick);else{lastFrame=0;if(live){const delay=Math.min(network.nextWake(now-start),idleFrame.nextWake);if(Number.isFinite(delay))wake=setTimeout(schedule,Math.max(1,delay));}}
   }
   function schedule(){clearTimeout(wake);wake=0;if(ready&&!document.hidden&&heroVisible&&(!scrollSettle||canvas.dataset.rendered!=='true')&&!raf)raf=requestAnimationFrame(tick);}

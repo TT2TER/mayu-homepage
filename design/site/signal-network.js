@@ -139,14 +139,19 @@
       return events;
     }
 
+    let plannedBlocks, plannedEvents;
     function timeline(now) {
       if (!canTransmit) return [];
+      const blocks = streams.map(stream => Math.floor((now - stream.offset) / WINDOW_MS));
+      if (plannedBlocks && blocks.every((block, i) => block === plannedBlocks[i])) return plannedEvents;
       const result = [];
-      for (const stream of streams) {
-        const block = Math.floor((now - stream.offset) / WINDOW_MS);
+      for (const [i, stream] of streams.entries()) {
+        const block = blocks[i];
         for (let w = block - 1; w <= block + 1; w++) result.push(...windowPlan(stream, w));
       }
-      return result.sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
+      plannedBlocks = blocks;
+      plannedEvents = result.sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
+      return plannedEvents;
     }
 
     function frame(now) {
